@@ -1,0 +1,47 @@
+# The GitHub Actions arm. Every stage is `ci/stage.sh <stage>`; this file only orchestrates. Runs on a self-hosted runner labelled `bakeoff`.
+# Manual dispatch only in this public copy: it targets a self-hosted runner, which should not be reachable by pushes or pull requests on a
+# public repository. workflow_dispatch with cold=true clears this arm's caches first.
+name: ci-actions
+on:
+  workflow_dispatch:
+    inputs:
+      cold:
+        description: "Clear this arm's caches first (cold run)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ci-actions
+  cancel-in-progress: false
+env:
+  ARM: actions
+  GIT_SHA: ${{ github.sha }}
+jobs:
+  pipeline:
+    runs-on: [self-hosted, linux, x64, bakeoff]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: reset-cold
+        if: ${{ inputs.cold }}
+        run: bash ci/stage.sh reset-cold
+      - name: lint
+        run: bash ci/stage.sh lint
+      - name: test
+        run: bash ci/stage.sh test
+      - name: build
+        run: bash ci/stage.sh build
+      - name: deploy-staging
+        run: bash ci/stage.sh deploy-staging
+      - name: smoke-staging
+        run: bash ci/stage.sh smoke-staging
+      - name: deploy-prod
+        run: bash ci/stage.sh deploy-prod
+      - name: smoke-prod
+        run: bash ci/stage.sh smoke-prod
+      - name: rollback
+        if: ${{ failure() }}
+        run: bash ci/stage.sh rollback

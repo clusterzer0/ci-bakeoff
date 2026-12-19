@@ -1,0 +1,13 @@
+platform,run,total_s,ten_steps_s,per_step_s,note
+harness-local,1,23.9,15.9,1.59,delegate + Docker Runner on the test VM; steps run on host
+harness-local,2,26.0,16.7,1.67,
+harness-local,3,27.3,17.2,1.72,
+harness-cloud,1,70.7,20.0,2.00,Harness-hosted runtime; stage init 28 s (VM provisioning)
+harness-cloud,2,71.4,20.0,2.00,
+harness-cloud,3,71.5,20.9,2.09,
+actions,1,7.0,0.0,<0.1,API timestamps have 1 s resolution: all ten steps fell inside one second
+actions,2,7.0,0.0,<0.1,
+actions,3,6.0,0.0,<0.1,
+jenkins,1,6.1,4.8,0.48,"ten stages, each `sh 'true'`, on the controller's executors"
+jenkins,2,5.3,4.3,0.43,
+jenkins,3,4.9,4.2,0.42,

@@ -1,0 +1,60 @@
+# Variant of the Harness arm with the whole stage contract in ONE step (checkout + one step), to measure what the per-step cost is worth.
+# The Harness arm. Every stage is `ci/stage.sh <stage>`; this file only orchestrates. Steps have no `image`, so on the local
+# Docker runner they run directly on the build host (the build host) as the runner's user, which has docker. Triggered manually here;
+# a GitHub webhook trigger is not part of the trial. Variable `cold` = "true" clears this arm's caches first.
+pipeline:
+  name: bakeoff-service-merged
+  identifier: bakeoff_service_merged
+  projectIdentifier: clusterzer0
+  orgIdentifier: default
+  tags: {}
+  variables:
+    - name: cold
+      type: String
+      description: "true clears this arm's caches first (cold run)"
+      required: false
+      value: <+input>.default(false)
+  stages:
+    - stage:
+        name: pipeline
+        identifier: pipeline
+        type: CI
+        spec:
+          cloneCodebase: false
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Docker
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: checkout
+                  identifier: checkout
+                  spec:
+                    shell: Bash
+                    envVariables:
+                      DEPLOY_KEY: <+secrets.getValue("bakeoff_deploy_key")>
+                    command: |-
+                      set -eu
+                      umask 077
+                      KEY=$(mktemp); KH=$(mktemp)
+                      printf '%s\n' "$DEPLOY_KEY" > "$KEY"
+                      echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$KH"
+                      export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o UserKnownHostsFile=$KH -o StrictHostKeyChecking=yes"
+                      git init -q .
+                      git remote add origin git@github.com:clusterzer0/ci-bakeoff.git
+                      git fetch -q --depth 1 origin main
+                      git checkout -q FETCH_HEAD
+                      rm -f "$KEY" "$KH"
+                      git rev-parse HEAD
+              - step:
+                  type: Run
+                  name: contract
+                  identifier: contract
+                  spec:
+                    shell: Bash
+                    command: |-
+                      ARM=harness bash ci/stage.sh all

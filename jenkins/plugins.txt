@@ -1,0 +1,9 @@
+workflow-aggregator
+git
+configuration-as-code
+job-dsl
+ssh-credentials
+pipeline-stage-view
+timestamper
+docker-workflow
+ws-cleanup

@@ -1,0 +1,31 @@
+# Ten steps that do nothing: measures the platform's own per-step cost, with no work in the steps. Not part of the measured pipelines.
+name: null10
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nulls:
+    runs-on: [self-hosted, linux, x64, bakeoff]
+    timeout-minutes: 5
+    steps:
+      - name: s01
+        run: "true"
+      - name: s02
+        run: "true"
+      - name: s03
+        run: "true"
+      - name: s04
+        run: "true"
+      - name: s05
+        run: "true"
+      - name: s06
+        run: "true"
+      - name: s07
+        run: "true"
+      - name: s08
+        run: "true"
+      - name: s09
+        run: "true"
+      - name: s10
+        run: "true"

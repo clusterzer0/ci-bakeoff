@@ -1,0 +1,64 @@
+jenkins:
+  systemMessage: "bake-off trial controller (throwaway)"
+  numExecutors: 0
+  mode: NORMAL
+  nodes:
+    - permanent:
+        name: "agent-1"
+        remoteFS: "/var/lib/jenkins-agent"
+        numExecutors: 1
+        labelString: "linux-build docker"
+        mode: NORMAL
+        launcher:
+          inbound:
+            webSocket: true
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  crumbIssuer: standard
+unclassified:
+  timestamper:
+    allPipelines: true
+security:
+  gitHostKeyVerificationConfiguration:
+    sshHostKeyVerificationStrategy:
+      manuallyProvidedKeyVerificationStrategy:
+        approvedHostKeys: "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: bakeoff-deploy
+              username: git
+              description: read-only deploy key for clusterzer0/ci-bakeoff
+              privateKeySource:
+                directEntry:
+                  privateKey: "${GIT_DEPLOY_KEY}"
+jobs:
+  - script: |
+      pipelineJob('bakeoff-service') {
+        parameters { booleanParam('cold', false, "clear this arm's caches first (cold run)") }
+        // No inbound path from GitHub to this controller, so it can only poll. Opt-in (BAKEOFF_POLL=1 on the container): polling would
+        // start a build on every push, including the commits the interleaved trials make, and contaminate them.
+        if (System.getenv('BAKEOFF_POLL') == '1') { triggers { scm('* * * * *') } }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('git@github.com:clusterzer0/ci-bakeoff.git'); credentials('bakeoff-deploy') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }

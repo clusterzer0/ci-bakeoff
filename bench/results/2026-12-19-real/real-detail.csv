@@ -1,0 +1,13 @@
+arm,round,run_id,result,wall_s,work_rust_s,work_msrv_s,work_deny_s,tool_wait_s,cache_s,between_s,steal_pct,notes
+actions,1,50436231468,success,1501,695,452,3,3,302,46,0.21,jobs run one after another on one runner; cache_s = restore + save
+jenkins,1,1,not_built,38,0,0,0,24,0,14,0.26,stage times include the container's own toolchain install; tool_wait = job start to the rust stage (preflight node + agent + docker image start)
+harness,1,VMm0Z5lxQKuBZ5FMcAB8zQ,failed,632,171,213,188,47,0,13,0.17,step durations include the container start and the in-container toolchain install; tool_wait = created to first step (init + clone)
+actions,2,50439789596,success,899,475,314,2,4,65,39,0.03,jobs run one after another on one runner; cache_s = restore + save
+jenkins,2,2,success,1436,760,448,179,12,0,37,0.03,stage times include the container's own toolchain install; tool_wait = job start to the rust stage (preflight node + agent + docker image start)
+harness,2,Ru8kZRt4SAqfptwnZB4Xww,failed,527,105,179,199,16,0,27,0.04,step durations include the container start and the in-container toolchain install; tool_wait = created to first step (init + clone)
+jenkins,3,3,success,1437,781,451,165,10,0,29,0.1,stage times include the container's own toolchain install; tool_wait = job start to the rust stage (preflight node + agent + docker image start)
+actions,3,50446478780,success,935,478,321,2,4,81,49,0.55,jobs run one after another on one runner; cache_s = restore + save
+harness,3,6nIJboPRT9iTcBqmrmnpzw,success,1482,808,458,193,16,0,8,0.46,step durations include the container start and the in-container toolchain install; tool_wait = created to first step (init + clone)
+harness,4,E7YJT1XMS1mHrezsaiwAKw,success,1439,763,451,182,14,0,29,0.03,step durations include the container start and the in-container toolchain install; tool_wait = created to first step (init + clone)
+jenkins,4,4,success,1436,755,444,178,11,0,47,0.05,stage times include the container's own toolchain install; tool_wait = job start to the rust stage (preflight node + agent + docker image start)
+actions,4,50454709407,success,968,475,316,2,4,61,110,0.04,jobs run one after another on one runner; cache_s = restore + save
